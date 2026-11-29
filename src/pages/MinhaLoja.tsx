@@ -88,7 +88,7 @@ export function MinhaLoja() {
         <p className="aviso">
           {loja.status === "SUSPENSO"
             ? "Sua conta está suspensa. A loja não aparece na vitrine e não pode abrir."
-            : "Sua conta está em análise. A loja aparece na vitrine e pode abrir depois que um administrador aprovar."}
+            : "Sua conta ainda não está ativa. A loja não aparece na vitrine nem pode abrir enquanto estiver assim."}
         </p>
       ) : null}
 

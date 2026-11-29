@@ -63,7 +63,7 @@ export function PainelEntregador() {
         <p className="aviso">
           {entregador.status === "SUSPENSO"
             ? "Sua conta está suspensa: não é possível receber entregas."
-            : "Sua conta está em análise: você poderá ficar disponível depois que um administrador aprovar."}
+            : "Sua conta não está ativa no momento. Entre em contato com o suporte para verificar a situação."}
         </p>
       ) : null}
 
