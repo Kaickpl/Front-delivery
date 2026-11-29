@@ -32,7 +32,7 @@ Em desenvolvimento o Vite repassa as chamadas, então os serviços não precisam
 | `/api/auth/*` | Autenticação | `http://127.0.0.1:8001` |
 | `/api/perfis/*` | Perfis | `http://127.0.0.1:8002` |
 | `/api/autorizacao/*` | Autorização/RBAC | `http://127.0.0.1:8003` |
-| `/v1/oauth/entrar` | Autenticação (formulário da página de login) | `http://127.0.0.1:8001` |
+| `/v1/oauth/autorizar` e `/v1/oauth/entrar` | Autenticação (tela hospedada e envio do formulário) | `http://127.0.0.1:8001` |
 
 Para a pilha de integração (portas 18001 a 18003), copie `.env.example` para `.env.local` e
 descomente as variáveis `PROXY_*`. As variáveis `VITE_*` estão descritas no mesmo arquivo.
@@ -92,10 +92,8 @@ src/
 
 ## Limitações do backend que aparecem no front
 
-- Perfis não tem rota para o cliente ler o próprio cadastro. Em `/conta`, o cliente vê só a sessão e
-  as permissões.
-- A página de login do Auth não tem estilo. Quando a senha está errada ou a conta não está ativa, ela
-  mostra o JSON do erro em vez de voltar ao formulário.
+- O cadastro, leitura, edição e exclusão do perfil próprio do cliente estão disponíveis em Perfis e aparecem em `/conta`.
+- A tela de login hospedada pelo Auth é simples e ainda não tem o estilo visual do Front.
 - Mudar o e-mail em Perfis não muda o e-mail de login, que fica na credencial do Auth.
 - O primeiro ADMIN é criado no backend pelo script `perfis/src/criar_admin_inicial.py`; os seguintes,
   em `/admin/novo`.
