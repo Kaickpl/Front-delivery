@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Protegida } from "./components/Protegida";
 import { AdminEntregadores, AdminNovo, AdminPerfil, AdminPerfis } from "./pages/Admin";
@@ -10,6 +10,7 @@ import { Home } from "./pages/Home";
 import { LojaPage } from "./pages/Loja";
 import { MinhaLoja } from "./pages/MinhaLoja";
 import { Permissoes } from "./pages/Permissoes";
+import { OAuthCallback } from "./pages/Callback";
 import { Provedores } from "./store";
 
 export default function App() {
@@ -22,8 +23,7 @@ export default function App() {
             <Route path="loja/:id" element={<LojaPage />} />
             <Route path="cadastro" element={<Cadastro />} />
             <Route path="entrar" element={<Entrar />} />
-            {/* O Auth redireciona o login para cá; o front lê o código antes, então só volta ao login. */}
-            <Route path="oauth/callback" element={<Navigate to="/entrar" replace />} />
+            <Route path="oauth/callback" element={<OAuthCallback />} />
             <Route path="conta" element={<Protegida><Conta /></Protegida>} />
             <Route path="minha-loja" element={<Protegida papel="LOJA"><MinhaLoja /></Protegida>} />
             <Route path="entregador" element={<Protegida papel="ENTREGADOR"><PainelEntregador /></Protegida>} />

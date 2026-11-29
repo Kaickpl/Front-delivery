@@ -320,7 +320,7 @@ export async function recarregarPermissoes(): Promise<void> {
   if (s) definirSessao({ ...s, contaId: v.conta_id, papel: v.role, permissoes: v.permissoes, jti: v.jti });
 }
 
-// ---------- Auth: login com e-mail e senha (Authorization Code + PKCE) ----------
+// ---------- Auth: Authorization Code + PKCE ----------
 function base64url(bytes: Uint8Array): string {
   let s = "";
   bytes.forEach((b) => (s += String.fromCharCode(b)));
@@ -329,74 +329,76 @@ function base64url(bytes: Uint8Array): string {
 
 export const caminhoSeguro = (v: string | null | undefined) => (v && v.startsWith("/") && !v.startsWith("//") ? v : "/");
 
-// Mensagens do POST /v1/oauth/entrar, que responde {"detail": "..."}.
-function erroDeLogin(dados: unknown, status: number): ErroApi {
-  if (status === 401) {
-    return new ErroApi(
-      "E-mail ou senha incorretos. Depois de 5 tentativas erradas em 15 minutos, o login fica bloqueado por 15 minutos.",
-      401,
-    );
-  }
-  if (status === 403) {
-    return new ErroApi(
-      "Sua conta ainda não está ativa. Contas de cliente precisam da aprovação de um administrador.",
-      403,
-    );
-  }
-  if (status === 422) return new ErroApi("Informe um e-mail válido e a senha.", 422);
-  if (status >= 500 && status !== 503) return new ErroApi("O serviço de login teve um erro interno. Tente de novo em instantes.", status);
-  return new ErroApi(mensagemDeErro(dados, status), status);
+// A transação PKCE fica na sessionStorage para sobreviver ao redirecionamento de página,
+// sem compartilhar o verificador entre abas.
+const CHAVE_OAUTH_PENDENTE = "identidade.oauth.pendente";
+interface OAuthPendente {
+  verificador: string;
+  state: string;
+  voltar: string;
 }
 
-/**
- * Login pela tela do front. O formulário vai para o Auth em POST /v1/oauth/entrar com um
- * desafio PKCE; o Auth confere a senha, o status em Perfis e o papel no RBAC e responde com
- * redirecionamento para REDIRECT_URI levando o código. O front lê o código no endereço final
- * e o troca, com o verificador PKCE, pelos tokens. O redirecionamento só pode ser lido na
- * mesma origem, por isso o login passa pelo proxy /api/auth.
- */
-export async function entrar(email: string, senha: string): Promise<Sessao> {
+/** Inicia Authorization Code + PKCE redirecionando para a tela hospedada pelo Auth. */
+export async function iniciarLogin(voltar?: string): Promise<void> {
   if (!window.crypto?.subtle) {
     throw new ErroApi("Abra o site por https ou por localhost para entrar com segurança.");
   }
   const verificador = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const resumo = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador));
   const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
-
-  let resp: Response;
+  const pendente: OAuthPendente = { verificador, state, voltar: caminhoSeguro(voltar) };
   try {
-    resp = await fetch(`${urlDe("AUTH")}/v1/oauth/entrar`, {
-      method: "POST",
-      body: new URLSearchParams({
-        email: email.trim(),
-        senha,
-        client_id: CLIENT_ID,
-        redirect_uri: REDIRECT_URI,
-        response_type: "code",
-        code_challenge: base64url(new Uint8Array(resumo)),
-        code_challenge_method: "S256",
-        state,
-      }),
-    });
+    sessionStorage.setItem(CHAVE_OAUTH_PENDENTE, JSON.stringify(pendente));
   } catch {
-    throw new ErroApi("Serviço de login indisponível. Tente de novo em instantes.", 503);
+    throw new ErroApi("Não foi possível iniciar o login neste navegador.");
   }
 
-  const destino = new URL(resp.url, window.location.href);
-  const code = resp.redirected ? destino.searchParams.get("code") : null;
-  if (!code) {
-    throw erroDeLogin(await resp.json().catch(() => ({})), resp.ok ? 502 : resp.status);
+  const parametros = new URLSearchParams({
+    response_type: "code",
+    client_id: CLIENT_ID,
+    redirect_uri: REDIRECT_URI,
+    code_challenge: base64url(new Uint8Array(resumo)),
+    code_challenge_method: "S256",
+    state,
+  });
+  window.location.assign(`${urlDe("AUTH")}/v1/oauth/autorizar?${parametros}`);
+}
+
+/**
+ * Compartilha a conclusão entre os efeitos duplicados do React StrictMode. O código OAuth
+ * é de uso único; duas chamadas simultâneas não podem tentar trocá-lo duas vezes.
+ */
+let conclusaoOAuth: Promise<{ sessao: Sessao; voltar: string }> | null = null;
+
+export function concluirLogin(busca: string): Promise<{ sessao: Sessao; voltar: string }> {
+  conclusaoOAuth ??= concluirLoginUmaVez(busca).finally(() => {
+    conclusaoOAuth = null;
+  });
+  return conclusaoOAuth;
+}
+
+async function concluirLoginUmaVez(busca: string): Promise<{ sessao: Sessao; voltar: string }> {
+  const parametros = new URLSearchParams(busca);
+  let pendente: OAuthPendente | null = null;
+  try {
+    const salvo = sessionStorage.getItem(CHAVE_OAUTH_PENDENTE);
+    if (salvo) pendente = JSON.parse(salvo) as OAuthPendente;
+    sessionStorage.removeItem(CHAVE_OAUTH_PENDENTE);
+  } catch {
+    throw new ErroApi("Não foi possível recuperar os dados do login. Tente entrar novamente.", 400);
   }
-  if (destino.searchParams.get("state") !== state) {
-    throw new ErroApi("Não foi possível confirmar o login. Tente de novo.", 400);
+  if (!pendente || parametros.get("state") !== pendente.state) {
+    throw new ErroApi("Não foi possível confirmar o login. Tente entrar novamente.", 400);
   }
+  const codigo = parametros.get("code");
+  if (!codigo) throw new ErroApi("O Auth não devolveu um código de autorização.", 400);
 
   const tokens = await http<RespostaToken>("AUTH", "/v1/oauth/tokens", {
     metodo: "POST",
     form: {
       grant_type: "authorization_code",
-      code,
-      code_verifier: verificador,
+      code: codigo,
+      code_verifier: pendente.verificador,
       client_id: CLIENT_ID,
       redirect_uri: REDIRECT_URI,
     },
@@ -409,7 +411,7 @@ export async function entrar(email: string, senha: string): Promise<Sessao> {
     throw e;
   }
   definirSessao(sessao);
-  return sessao;
+  return { sessao, voltar: pendente.voltar };
 }
 
 async function revogar(refreshToken: string): Promise<boolean> {
