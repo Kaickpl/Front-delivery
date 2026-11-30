@@ -133,6 +133,7 @@ function Rodape({ erro, enviando, rotulo }: { erro: string; enviando: boolean; r
 // ---------- Cliente: POST /clientes ----------
 function FormCliente({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   const [acesso, setAcesso] = useState(acessoVazio);
+  const [nascimento, setNascimento] = useState("");
   const [cpf, setCpf] = useState("");
   const [comEndereco, setComEndereco] = useState(false);
   const [endereco, setEndereco] = useState(enderecoVazio);
@@ -146,6 +147,7 @@ function FormCliente({ aoCriar }: { aoCriar: (c: Criado) => void }) {
       {
         nome: acesso.nome.trim(),
         cpf: semPontuacao(cpf),
+        data_nascimento: nascimento,
         email: acesso.email.trim(),
         telefone: acesso.telefone.trim(),
         senha: acesso.senha,
@@ -159,6 +161,7 @@ function FormCliente({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   return (
     <form className="form" onSubmit={cadastrar}>
       <CamposAcesso valor={acesso} onChange={setAcesso} />
+      <Campo id="nascimento" rotulo="Data de nascimento (18 anos completos)" type="date" required value={nascimento} onChange={(e) => setNascimento(e.target.value)} />
       <Campo id="cpf" rotulo="CPF" required inputMode="numeric" placeholder="000.000.000-00" maxLength={14} value={cpf} onChange={(e) => setCpf(e.target.value)} />
       <label className="alternar">
         <input type="checkbox" checked={comEndereco} onChange={(e) => setComEndereco(e.target.checked)} />
@@ -262,6 +265,7 @@ function FormLoja({ aoCriar }: { aoCriar: (c: Criado) => void }) {
 // ---------- Entregador: POST /entregadores ----------
 function FormEntregador({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   const [acesso, setAcesso] = useState(acessoVazio);
+  const [nascimento, setNascimento] = useState("");
   const [cpf, setCpf] = useState("");
   const [veiculo, setVeiculo] = useState<TipoVeiculo>("MOTO");
   const [placa, setPlaca] = useState("");
@@ -277,6 +281,7 @@ function FormEntregador({ aoCriar }: { aoCriar: (c: Criado) => void }) {
       {
         nome: acesso.nome.trim(),
         cpf_cnpj: semPontuacao(cpf),
+        data_nascimento: nascimento,
         email: acesso.email.trim(),
         telefone: acesso.telefone.trim(),
         senha: acesso.senha,
@@ -292,6 +297,7 @@ function FormEntregador({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   return (
     <form className="form" onSubmit={cadastrar}>
       <CamposAcesso valor={acesso} onChange={setAcesso} />
+      <Campo id="nascimento" rotulo="Data de nascimento (18 anos completos)" type="date" required value={nascimento} onChange={(e) => setNascimento(e.target.value)} />
       <Campo id="cpf" rotulo="CPF" required inputMode="numeric" placeholder="000.000.000-00" maxLength={14} value={cpf} onChange={(e) => setCpf(e.target.value)} />
       <span className="rotulo">Veículo</span>
       <div className="metodos" role="radiogroup" aria-label="Veículo">

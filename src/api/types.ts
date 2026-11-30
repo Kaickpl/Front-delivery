@@ -156,6 +156,7 @@ export interface PerfilAdmin extends PerfilBase {
 
 // ---------- Corpos de requisição ----------
 export interface NovoCliente {
+  data_nascimento: string;
   nome: string;
   cpf: string;
   email: string;
@@ -192,6 +193,7 @@ export interface NovaLoja {
 }
 
 export interface NovoEntregador {
+  data_nascimento: string;
   nome: string;
   cpf_cnpj: string;
   email: string;
