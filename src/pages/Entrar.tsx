@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { caminhoSeguro, explicarErro, REDIRECT_URI } from "../api";
 import type { Papel } from "../api/types";
+import { LadoLogin } from "../components/LadoLogin";
 import { PAPEIS } from "../formato";
 import { useSessao } from "../store";
 
@@ -62,17 +63,7 @@ export function Entrar() {
 
   return (
     <section className="login">
-      <div className="login__lado">
-        <span className="login__marca">zeppel</span>
-        <p className="login__frase">Lojas, entregas e pedidos de Garanhuns num lugar só.</p>
-        <ul className="login__icones" aria-hidden>
-          <li>🍕</li>
-          <li>🍔</li>
-          <li>🍣</li>
-          <li>🥗</li>
-          <li>🛵</li>
-        </ul>
-      </div>
+      <LadoLogin />
 
       <form className="login__form form" onSubmit={enviar}>
         <h1>Entrar</h1>
@@ -110,6 +101,9 @@ export function Entrar() {
             {verSenha ? "Ocultar" : "Mostrar"}
           </button>
         </div>
+        <Link to={`/esqueci-senha${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ""}`} className="login__esqueci">
+          Esqueci minha senha
+        </Link>
 
         {erro ? (
           <p className="alerta-erro" role="alert">

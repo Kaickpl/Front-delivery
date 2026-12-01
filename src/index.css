@@ -96,6 +96,9 @@ code, .mono { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere
 .login__form input:focus-visible { outline: 3px solid var(--marca-clara); outline-offset: 0; border-color: var(--marca); }
 .login__form .botao--grande { margin-top: 8px; }
 .login__rodape { text-align: center; margin: 4px 0 0 !important; }
+.login__esqueci { align-self: flex-end; font-size: 14px; font-weight: 700; margin-top: -2px; }
+.login__icone { font-size: 40px; line-height: 1; }
+.login__form > .botao { text-align: center; }
 .senha { position: relative; }
 .senha input { padding-right: 96px; }
 .senha__ver {

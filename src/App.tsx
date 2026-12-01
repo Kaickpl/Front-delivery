@@ -5,6 +5,7 @@ import { AdminEntregadores, AdminNovo, AdminPerfil, AdminPerfis } from "./pages/
 import { Cadastro } from "./pages/Cadastro";
 import { Conta } from "./pages/Conta";
 import { Entrar } from "./pages/Entrar";
+import { EsqueciSenha } from "./pages/EsqueciSenha";
 import { PainelEntregador } from "./pages/Entregador";
 import { Home } from "./pages/Home";
 import { LojaPage } from "./pages/Loja";
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="loja/:id" element={<LojaPage />} />
             <Route path="cadastro" element={<Cadastro />} />
             <Route path="entrar" element={<Entrar />} />
+            <Route path="esqueci-senha" element={<EsqueciSenha />} />
             {/* O Auth redireciona o login para cá; o front lê o código antes, então só volta ao login. */}
             <Route path="oauth/callback" element={<Navigate to="/entrar" replace />} />
             <Route path="conta" element={<Protegida><Conta /></Protegida>} />
