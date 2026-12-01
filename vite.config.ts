@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
     '/api/autorizacao': destino(env.PROXY_AUTORIZACAO || 'http://127.0.0.1:8003'),
     // A página de login é servida pelo Auth e envia o formulário para /v1/oauth/entrar
     // na mesma origem; o Auth então redireciona para /oauth/callback com o código.
+    '/v1/oauth/autorizar': { target: auth, changeOrigin: true },
     '/v1/oauth/entrar': { target: auth, changeOrigin: true },
   }
 

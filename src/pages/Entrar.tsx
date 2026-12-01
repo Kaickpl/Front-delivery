@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { caminhoSeguro, explicarErro, REDIRECT_URI } from "../api";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { caminhoSeguro, iniciarLogin, REDIRECT_URI } from "../api";
 import type { Papel } from "../api/types";
 import { LadoLogin } from "../components/LadoLogin";
 import { PAPEIS } from "../formato";
@@ -15,36 +15,27 @@ const INICIO: Record<Papel, string> = {
 };
 
 export function Entrar() {
-  const { sessao, entrar } = useSessao();
-  const navegar = useNavigate();
+  const { sessao } = useSessao();
   const [params] = useSearchParams();
   const voltar = caminhoSeguro(params.get("voltar"));
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [verSenha, setVerSenha] = useState(false);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const destinoDe = (papel: Papel) => (voltar === "/" || voltar === "/entrar" ? INICIO[papel] : voltar);
 
-  // O Auth devolve o código no endereço de retorno cadastrado (OAUTH_REDIRECT_URI), e o
-  // front só consegue lê-lo na mesma origem. Se o site foi aberto por outro endereço
-  // (ex.: 127.0.0.1), troca antes de mostrar o formulário.
+  // A URL de retorno precisa ser a mesma origem em que o Front está aberto.
   const origemDoRetorno = new URL(REDIRECT_URI, window.location.href).origin;
   const outraOrigem = window.location.origin !== origemDoRetorno;
   useEffect(() => {
     if (outraOrigem) window.location.replace(`${origemDoRetorno}/entrar${window.location.search}`);
   }, [outraOrigem, origemDoRetorno]);
 
-  async function enviar(e: FormEvent) {
-    e.preventDefault();
+  async function enviar() {
     setErro("");
     setEnviando(true);
     try {
-      const s = await entrar(email, senha);
-      navegar(destinoDe(s.papel), { replace: true });
-    } catch (err) {
-      setErro(explicarErro(err, "Não foi possível entrar."));
-      setSenha("");
+      await iniciarLogin(voltar);
+    } catch {
+      setErro("Não foi possível iniciar o login. Tente novamente.");
       setEnviando(false);
     }
   }
@@ -65,7 +56,7 @@ export function Entrar() {
     <section className="login">
       <LadoLogin />
 
-      <form className="login__form form" onSubmit={enviar}>
+      <div className="login__form form">
         <h1>Entrar</h1>
         <p className="mudo">Use o e-mail e a senha do seu cadastro.</p>
 
@@ -101,9 +92,6 @@ export function Entrar() {
             {verSenha ? "Ocultar" : "Mostrar"}
           </button>
         </div>
-        <Link to={`/esqueci-senha${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ""}`} className="login__esqueci">
-          Esqueci minha senha
-        </Link>
 
         {erro ? (
           <p className="alerta-erro" role="alert">
@@ -111,15 +99,15 @@ export function Entrar() {
           </p>
         ) : null}
 
-        <button type="submit" className="botao botao--grande" disabled={enviando || outraOrigem}>
-          {enviando ? "Entrando…" : "Entrar"}
+        <button type="button" className="botao botao--grande" onClick={() => void enviar()} disabled={enviando || outraOrigem}>
+          {enviando ? "Abrindo login…" : "Continuar para entrar"}
         </button>
 
         <p className="login__rodape">
           Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
         </p>
-        <p className="mudo pequeno login__rodape">Contas de cliente entram depois da aprovação de um administrador.</p>
-      </form>
+        <p className="mudo pequeno login__rodape">Contas de cliente precisam estar ATIVAS para entrar.</p>
+      </div>
     </section>
   );
 }

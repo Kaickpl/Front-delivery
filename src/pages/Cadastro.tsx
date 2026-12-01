@@ -39,7 +39,7 @@ export function Cadastro() {
         <p className="mudo">
           {criado.status === "ATIVO"
             ? "Os documentos foram validados. Você já pode entrar com o e-mail e a senha que escolheu."
-            : "Um administrador precisa aprovar o cadastro. Depois disso, é só entrar com o e-mail e a senha que você escolheu."}
+            : "Sua conta ainda não está ativa. Entre em contato com o suporte para verificar a situação."}
         </p>
         <Link to="/entrar" className="botao">
           {criado.status === "ATIVO" ? "Entrar agora" : "Ir para o login"}

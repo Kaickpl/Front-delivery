@@ -23,7 +23,7 @@ export function OAuthCallback() {
   useEffect(() => {
     if (!code || !state) return;
     let ativo = true;
-    concluirLogin(code, state)
+    concluirLogin(window.location.search)
       .then(({ sessao, voltar }) => {
         if (ativo) navegar(voltar === "/" ? INICIO[sessao.papel] : voltar, { replace: true });
       })
