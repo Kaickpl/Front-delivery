@@ -24,8 +24,8 @@ export default function App() {
             <Route path="loja/:id" element={<LojaPage />} />
             <Route path="cadastro" element={<Cadastro />} />
             <Route path="entrar" element={<Entrar />} />
-            {/* O Auth redireciona o login para cá; o front lê o código antes, então só volta ao login. */}
-            <Route path="oauth/callback" element={<Navigate to="/entrar" replace />} />
+            <Route path="esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="oauth/callback" element={<OAuthCallback />} />
             <Route path="conta" element={<Protegida><Conta /></Protegida>} />
             <Route path="minha-loja" element={<Protegida papel="LOJA"><MinhaLoja /></Protegida>} />
             <Route path="entregador" element={<Protegida papel="ENTREGADOR"><PainelEntregador /></Protegida>} />

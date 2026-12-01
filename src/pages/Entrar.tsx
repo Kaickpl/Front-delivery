@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { caminhoSeguro, iniciarLogin, REDIRECT_URI } from "../api";
 import type { Papel } from "../api/types";
-import { LadoLogin } from "../components/LadoLogin";
 import { PAPEIS } from "../formato";
 import { useSessao } from "../store";
 
@@ -54,44 +53,21 @@ export function Entrar() {
 
   return (
     <section className="login">
-      <LadoLogin />
+      <div className="login__lado">
+        <span className="login__marca">zeppel</span>
+        <p className="login__frase">Lojas, entregas e pedidos de Garanhuns num lugar só.</p>
+        <ul className="login__icones" aria-hidden>
+          <li>🍕</li>
+          <li>🍔</li>
+          <li>🍣</li>
+          <li>🥗</li>
+          <li>🛵</li>
+        </ul>
+      </div>
 
       <div className="login__form form">
         <h1>Entrar</h1>
-        <p className="mudo">Use o e-mail e a senha do seu cadastro.</p>
-
-        <label htmlFor="login-email">E-mail</label>
-        <input
-          id="login-email"
-          type="email"
-          autoComplete="username"
-          placeholder="voce@exemplo.com"
-          required
-          autoFocus
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <label htmlFor="login-senha">Senha</label>
-        <div className="senha">
-          <input
-            id="login-senha"
-            type={verSenha ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-          />
-          <button
-            type="button"
-            className="senha__ver"
-            aria-pressed={verSenha}
-            aria-controls="login-senha"
-            onClick={() => setVerSenha(!verSenha)}
-          >
-            {verSenha ? "Ocultar" : "Mostrar"}
-          </button>
-        </div>
+        <p className="mudo">Você fará login com segurança na página da Identidade.</p>
 
         {erro ? (
           <p className="alerta-erro" role="alert">
@@ -103,6 +79,9 @@ export function Entrar() {
           {enviando ? "Abrindo login…" : "Continuar para entrar"}
         </button>
 
+        <p className="login__rodape">
+          <Link to="/esqueci-senha">Esqueci minha senha</Link>
+        </p>
         <p className="login__rodape">
           Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
         </p>

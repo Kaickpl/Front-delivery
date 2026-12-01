@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ErroApi, explicarErro, redefinirSenha } from "../api";
+import { ErroApi, explicarErro, trocarSenha } from "../api";
 import { LadoLogin } from "../components/LadoLogin";
 import { useSessao } from "../store";
 
@@ -28,7 +28,7 @@ export function RedefinirSenha() {
     setErro("");
     setEnviando(true);
     try {
-      await redefinirSenha(token, senha);
+      await trocarSenha(token, senha);
       // O link já foi usado: tira o token do endereço e do histórico.
       window.history.replaceState(window.history.state, "", window.location.pathname);
       // As sessões da conta foram revogadas no Auth; a deste navegador também sai.
