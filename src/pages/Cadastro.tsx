@@ -88,6 +88,17 @@ interface Acesso {
 }
 const acessoVazio: Acesso = { nome: "", email: "", telefone: "", senha: "", confirmacao: "" };
 
+function dataMaximaPara18Anos(): string {
+  const hoje = new Date();
+  const limite = new Date(hoje.getFullYear() - 18, hoje.getMonth(), hoje.getDate());
+  const ano = String(limite.getFullYear());
+  const mes = String(limite.getMonth() + 1).padStart(2, "0");
+  const dia = String(limite.getDate()).padStart(2, "0");
+  return ano + "-" + mes + "-" + dia;
+}
+
+
+
 function CamposAcesso({ valor, onChange, rotuloNome = "Nome completo" }: { valor: Acesso; onChange: (a: Acesso) => void; rotuloNome?: string }) {
   const campo = (k: keyof Acesso) => (e: { target: { value: string } }) => onChange({ ...valor, [k]: e.target.value });
   return (
@@ -134,6 +145,7 @@ function Rodape({ erro, enviando, rotulo }: { erro: string; enviando: boolean; r
 function FormCliente({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   const [acesso, setAcesso] = useState(acessoVazio);
   const [cpf, setCpf] = useState("");
+  const [dataNascimento, setDataNascimento] = useState("");
   const [comEndereco, setComEndereco] = useState(false);
   const [endereco, setEndereco] = useState(enderecoVazio);
   const { erro, setErro, enviando, enviar } = useEnvioIdempotente("cadastro.cliente");
@@ -146,6 +158,7 @@ function FormCliente({ aoCriar }: { aoCriar: (c: Criado) => void }) {
       {
         nome: acesso.nome.trim(),
         cpf: semPontuacao(cpf),
+        data_nascimento: dataNascimento,
         email: acesso.email.trim(),
         telefone: acesso.telefone.trim(),
         senha: acesso.senha,
@@ -160,6 +173,7 @@ function FormCliente({ aoCriar }: { aoCriar: (c: Criado) => void }) {
     <form className="form" onSubmit={cadastrar}>
       <CamposAcesso valor={acesso} onChange={setAcesso} />
       <Campo id="cpf" rotulo="CPF" required inputMode="numeric" placeholder="000.000.000-00" maxLength={14} value={cpf} onChange={(e) => setCpf(e.target.value)} />
+      <Campo id="cliente-data-nascimento" rotulo="Data de nascimento" type="date" required max={dataMaximaPara18Anos()} dica="É preciso ter pelo menos 18 anos." value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} />
       <label className="alternar">
         <input type="checkbox" checked={comEndereco} onChange={(e) => setComEndereco(e.target.checked)} />
         Informar endereço de entrega agora
@@ -263,6 +277,7 @@ function FormLoja({ aoCriar }: { aoCriar: (c: Criado) => void }) {
 function FormEntregador({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   const [acesso, setAcesso] = useState(acessoVazio);
   const [cpf, setCpf] = useState("");
+  const [dataNascimento, setDataNascimento] = useState("");
   const [veiculo, setVeiculo] = useState<TipoVeiculo>("MOTO");
   const [placa, setPlaca] = useState("");
   const [cnh, setCnh] = useState("");
@@ -277,6 +292,7 @@ function FormEntregador({ aoCriar }: { aoCriar: (c: Criado) => void }) {
       {
         nome: acesso.nome.trim(),
         cpf_cnpj: semPontuacao(cpf),
+        data_nascimento: dataNascimento,
         email: acesso.email.trim(),
         telefone: acesso.telefone.trim(),
         senha: acesso.senha,
@@ -293,6 +309,7 @@ function FormEntregador({ aoCriar }: { aoCriar: (c: Criado) => void }) {
     <form className="form" onSubmit={cadastrar}>
       <CamposAcesso valor={acesso} onChange={setAcesso} />
       <Campo id="cpf" rotulo="CPF" required inputMode="numeric" placeholder="000.000.000-00" maxLength={14} value={cpf} onChange={(e) => setCpf(e.target.value)} />
+      <Campo id="entregador-data-nascimento" rotulo="Data de nascimento" type="date" required max={dataMaximaPara18Anos()} dica="É preciso ter pelo menos 18 anos." value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} />
       <span className="rotulo">Veículo</span>
       <div className="metodos" role="radiogroup" aria-label="Veículo">
         {(Object.keys(VEICULOS) as TipoVeiculo[]).map((v) => (
