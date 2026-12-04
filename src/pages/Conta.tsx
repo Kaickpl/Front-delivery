@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { CATALOGO_URL_ENTRADA_SSO } from "../catalogo";
 import {
   apagarCliente,
   editarCliente,
@@ -143,9 +144,9 @@ export function Conta() {
               {painel.rotulo}
             </Link>
           ) : (
-            <Link to="/" className="botao">
+            <a href={CATALOGO_URL_ENTRADA_SSO} className="botao">
               Ver lojas
-            </Link>
+            </a>
           )}
         </section>
 

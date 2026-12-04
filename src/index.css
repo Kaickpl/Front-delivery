@@ -110,6 +110,23 @@ code, .mono { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere
 .alerta-erro { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--erro-claro); color: var(--erro); font-weight: 600; }
 
 /* início */
+.catalogo-cta {
+  width: 100%;
+  min-height: 280px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  background: var(--marca-clara);
+  border-radius: var(--raio);
+}
+.catalogo-cta h1 { margin: 0; }
+.catalogo-cta p { margin: 0 0 8px; color: var(--mudo); font-size: 18px; }
+.catalogo-cta .botao { min-width: 220px; }
+
 .faixa { background: var(--marca-clara); border-radius: var(--raio); padding: 22px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .faixa > div:first-child { flex: 1 1 280px; }
 .faixa p { color: var(--mudo); margin: 0; }
