@@ -509,28 +509,14 @@ async function revogar(refreshToken: string): Promise<boolean> {
   }
 }
 
-// ---------- Auth: troca de senha (versão simplificada, sem e-mail) ----------
-// Se o e-mail tiver conta, o Auth devolve um token de uso único para a troca.
-export async function pedirTrocaSenha(email: string): Promise<{ token: string; expira_em_minutos: number }> {
-  try {
-    return await http("AUTH", "/v1/senha/esqueci", { metodo: "POST", corpo: { email: email.trim() } });
-  } catch (e) {
-    if (e instanceof ErroApi && e.status === 404) {
-      throw new ErroApi("Não encontramos uma conta com este e-mail.", 404);
-    }
-    throw e;
-  }
+// ---------- Auth: recuperação de senha por e-mail ----------
+export function pedirTrocaSenha(email: string): Promise<{ mensagem: string }> {
+  return http("AUTH", "/v1/senha/esqueci", { metodo: "POST", corpo: { email: email.trim() } });
 }
 
 export async function trocarSenha(token: string, senha: string): Promise<void> {
-  try {
-    await http<void>("AUTH", "/v1/senha/redefinir", { metodo: "POST", corpo: { token, senha } });
-  } catch (e) {
-    if (e instanceof ErroApi && e.status === 400) {
-      throw new ErroApi("O tempo para trocar a senha acabou. Comece de novo.", 400);
-    }
-    throw e;
-  }
+  await http<void>("AUTH", "/v1/senha/redefinir", { metodo: "POST", corpo: { token, senha } });
+  definirSessao(null);
 }
 
 // Revoga a família inteira da sessão no Auth. Devolve false se o Auth não confirmou.

@@ -11,6 +11,7 @@ import { Home } from "./pages/Home";
 import { LojaPage } from "./pages/Loja";
 import { MinhaLoja } from "./pages/MinhaLoja";
 import { Permissoes } from "./pages/Permissoes";
+import { RedefinirSenha } from "./pages/RedefinirSenha";
 import { OAuthCallback } from "./pages/Callback";
 import { Provedores } from "./store";
 
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="cadastro" element={<Cadastro />} />
             <Route path="entrar" element={<Entrar />} />
             <Route path="esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="redefinir-senha" element={<RedefinirSenha />} />
             <Route path="oauth/callback" element={<OAuthCallback />} />
             <Route path="conta" element={<Protegida><Conta /></Protegida>} />
             <Route path="minha-loja" element={<Protegida papel="LOJA"><MinhaLoja /></Protegida>} />

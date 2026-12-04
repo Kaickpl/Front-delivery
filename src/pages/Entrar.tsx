@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { caminhoSeguro, iniciarLogin, REDIRECT_URI } from "../api";
 import type { Papel } from "../api/types";
 import { PAPEIS } from "../formato";
@@ -16,6 +16,7 @@ const INICIO: Record<Papel, string> = {
 export function Entrar() {
   const { sessao } = useSessao();
   const [params] = useSearchParams();
+  const senhaRedefinida = useLocation().state?.senhaRedefinida === true;
   const voltar = caminhoSeguro(params.get("voltar"));
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -67,6 +68,7 @@ export function Entrar() {
 
       <div className="login__form form">
         <h1>Entrar</h1>
+        {senhaRedefinida ? <p role="status">Senha redefinida. Entre com a nova senha.</p> : null}
         <p className="mudo">Você fará login com segurança na página da Identidade.</p>
 
         {erro ? (
