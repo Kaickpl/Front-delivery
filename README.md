@@ -75,13 +75,15 @@ com PKCE do Auth:
 
 Os tokens ficam no `localStorage` (`identidade.sessao`), como a sessão no front da plataforma.
 
-### Troca de senha (versão simplificada)
+### Recuperação de senha
 
-Em "Esqueci minha senha", a pessoa digita o e-mail. Se não houver conta, a tela avisa; se houver, o
-Auth devolve um token de uso único (10 minutos) e a mesma tela já pede a nova senha, que vai para
-`POST /v1/senha/redefinir`. O Auth encerra todas as sessões da conta. Não há envio de e-mail: é uma
-simplificação para o projeto da disciplina, e quem souber o e-mail de uma conta consegue trocar a
-senha dela.
+`/esqueci-senha` exibe a mensagem de confirmação do HTTP `202` para todo e-mail válido.
+A pessoa abre o link recebido no endereço cadastrado e define a nova senha em
+`/redefinir-senha`. A tela mantém o token em memória, remove o fragmento da URL
+e retorna ao login após o Auth revogar as sessões da conta.
+
+Configure `SENHA_RECUPERACAO_URL` no Auth com a URL pública dessa página. No
+ambiente local, use `http://localhost:3000/redefinir-senha` e a caixa Mailpit.
 
 ## Páginas e rotas do backend
 
@@ -91,7 +93,8 @@ senha dela.
 | `/loja/:id` | Todos | `GET /lojas/{id}`, `GET /lojas/{id}/horarios` |
 | `/cadastro` | Todos | `POST /clientes`, `POST /lojas`, `POST /entregadores`, `GET /enderecos/cep/{cep}` |
 | `/entrar` | Todos | `POST /v1/oauth/entrar`, `POST /v1/oauth/tokens`, `POST /v1/tokens/validar` |
-| `/esqueci-senha` | Todos | `POST /v1/senha/esqueci`, `POST /v1/senha/redefinir` |
+| `/esqueci-senha` | Todos | `POST /v1/senha/esqueci` |
+| `/redefinir-senha` | Todos | `POST /v1/senha/redefinir` |
 | `/conta` | Com login | Perfil do próprio papel, permissões e sessão; o cliente também edita e apaga a conta em `GET`, `PATCH` e `DELETE /clientes/{id}` |
 | `/minha-loja` | LOJA | `GET /lojas/{id}/perfil`, `PATCH /lojas/{id}`, `PATCH /lojas/{id}/informacoes`, `PUT /lojas/{id}/horarios`, `PATCH /lojas/{id}/status`, `DELETE /lojas/{id}` |
 | `/entregador` | ENTREGADOR | `GET`, `PATCH` e `DELETE /entregadores/{id}`, `PATCH /entregadores/{id}/status` |
