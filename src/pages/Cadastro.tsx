@@ -5,7 +5,7 @@ import type { CategoriaLoja, StatusConta, TipoVeiculo } from "../api/types";
 import { CamposEndereco } from "../components/CamposEndereco";
 import { Campo } from "../components/Campo";
 import { Selo } from "../components/Selo";
-import { CATEGORIAS, enderecoVazio, paraCentavos, paraEndereco, semPontuacao, STATUS_CONTA, VEICULOS } from "../formato";
+import { CATEGORIAS, enderecoVazio, paraEndereco, semPontuacao, STATUS_CONTA, VEICULOS } from "../formato";
 import { useEnvioIdempotente } from "../hooks";
 
 type Tipo = "cliente" | "loja" | "entregador";
@@ -192,7 +192,6 @@ function FormLoja({ aoCriar }: { aoCriar: (c: Criado) => void }) {
   const [categoria, setCategoria] = useState<CategoriaLoja | "">("");
   const [descricao, setDescricao] = useState("");
   const [urlImagem, setUrlImagem] = useState("");
-  const [taxa, setTaxa] = useState("0,00");
   const [tempoMin, setTempoMin] = useState("");
   const [tempoMax, setTempoMax] = useState("");
   const [endereco, setEndereco] = useState(enderecoVazio);
@@ -200,10 +199,8 @@ function FormLoja({ aoCriar }: { aoCriar: (c: Criado) => void }) {
 
   async function cadastrar(e: FormEvent) {
     e.preventDefault();
-    const taxaCentavos = paraCentavos(taxa || "0");
     const problema =
       senhaConfere(acesso) ||
-      (taxaCentavos === null ? "Taxa de entrega inválida." : "") ||
       (tempoMin && tempoMax && Number(tempoMax) < Number(tempoMin) ? "O tempo máximo não pode ser menor que o mínimo." : "");
     if (problema) return setErro(problema);
     const r = await enviar(
@@ -217,7 +214,6 @@ function FormLoja({ aoCriar }: { aoCriar: (c: Criado) => void }) {
         categoria: categoria || null,
         descricao: descricao.trim() || null,
         url_imagem: urlImagem.trim() || null,
-        taxa_entrega: taxaCentavos ?? 0,
         tempo_estimado_min: tempoMin ? Number(tempoMin) : null,
         tempo_estimado_max: tempoMax ? Number(tempoMax) : null,
         endereco: paraEndereco(endereco),
@@ -256,7 +252,6 @@ function FormLoja({ aoCriar }: { aoCriar: (c: Criado) => void }) {
         <label htmlFor="descricao">Descrição</label>
         <textarea id="descricao" rows={3} maxLength={500} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
         <Campo id="url-imagem" rotulo="Logo (URL da imagem)" type="url" maxLength={500} placeholder="https://…" value={urlImagem} onChange={(e) => setUrlImagem(e.target.value)} />
-        <Campo id="taxa" rotulo="Taxa de entrega (R$)" inputMode="decimal" value={taxa} onChange={(e) => setTaxa(e.target.value)} />
         <div className="par">
           <div>
             <Campo id="tempo-min" rotulo="Tempo mínimo (min)" type="number" min={1} value={tempoMin} onChange={(e) => setTempoMin(e.target.value)} />
