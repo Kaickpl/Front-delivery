@@ -186,7 +186,6 @@ export interface NovaLoja {
   descricao: string | null;
   url_imagem: string | null;
   categoria: CategoriaLoja | null;
-  taxa_entrega: number;
   tempo_estimado_min: number | null;
   tempo_estimado_max: number | null;
   endereco: NovoEndereco;
