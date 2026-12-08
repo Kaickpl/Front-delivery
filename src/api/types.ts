@@ -223,7 +223,6 @@ export interface EdicaoInformacoesLoja {
   descricao: string | null;
   url_imagem: string | null;
   categoria: CategoriaLoja;
-  taxa_entrega: number;
   tempo_estimado_min: number | null;
   tempo_estimado_max: number | null;
   endereco: NovoEndereco;

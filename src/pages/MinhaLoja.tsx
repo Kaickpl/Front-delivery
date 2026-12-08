@@ -19,14 +19,12 @@ import { Selo } from "../components/Selo";
 import {
   categoria as infoCategoria,
   CATEGORIAS,
-  deCentavos,
   deEndereco,
   DIAS,
   documento,
   FUNCIONAMENTO,
   hora,
   ORDEM_DIAS,
-  paraCentavos,
   paraEndereco,
   STATUS_CONTA,
 } from "../formato";
@@ -232,16 +230,13 @@ function FormVitrine({ loja, aoSalvar }: { loja: Loja; aoSalvar: (l: Loja) => vo
   const [categoria, setCategoria] = useState<CategoriaLoja | "">(loja.categoria ?? "");
   const [descricao, setDescricao] = useState(loja.descricao ?? "");
   const [urlImagem, setUrlImagem] = useState(loja.url_imagem ?? "");
-  const [taxa, setTaxa] = useState(deCentavos(loja.taxa_entrega));
   const [tempoMin, setTempoMin] = useState(loja.tempo_estimado_min?.toString() ?? "");
   const [tempoMax, setTempoMax] = useState(loja.tempo_estimado_max?.toString() ?? "");
   const [endereco, setEndereco] = useState(() => deEndereco(loja.endereco));
-  const { enviando, salvar, setErro, mensagem } = useSalvar();
+  const { enviando, salvar, mensagem } = useSalvar();
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const taxaCentavos = paraCentavos(taxa || "0");
-    if (taxaCentavos === null) return setErro("Taxa de entrega inválida.");
     void salvar(async () =>
       aoSalvar(
         await editarInformacoesLoja(loja.id, {
@@ -249,7 +244,6 @@ function FormVitrine({ loja, aoSalvar }: { loja: Loja; aoSalvar: (l: Loja) => vo
           ...(categoria ? { categoria } : {}),
           descricao: descricao.trim() || null,
           url_imagem: urlImagem.trim() || null,
-          taxa_entrega: taxaCentavos,
           tempo_estimado_min: tempoMin ? Number(tempoMin) : null,
           tempo_estimado_max: tempoMax ? Number(tempoMax) : null,
           endereco: paraEndereco(endereco),
@@ -273,7 +267,6 @@ function FormVitrine({ loja, aoSalvar }: { loja: Loja; aoSalvar: (l: Loja) => vo
       <label htmlFor="vitrine-descricao">Descrição</label>
       <textarea id="vitrine-descricao" rows={3} maxLength={500} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
       <Campo id="vitrine-imagem" rotulo="Logo (URL da imagem)" type="url" maxLength={500} placeholder="https://…" value={urlImagem} onChange={(e) => setUrlImagem(e.target.value)} />
-      <Campo id="vitrine-taxa" rotulo="Taxa de entrega (R$)" inputMode="decimal" value={taxa} onChange={(e) => setTaxa(e.target.value)} />
       <div className="par">
         <div>
           <Campo id="vitrine-tempo-min" rotulo="Tempo mínimo (min)" type="number" min={1} value={tempoMin} onChange={(e) => setTempoMin(e.target.value)} />
